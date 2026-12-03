@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SOP | Maintenance Request Management</title>
+<style>
+:root{
+  --navy:#14283f;--teal:#087e78;--teal-soft:#e8f5f3;--ink:#263445;
+  --muted:#657386;--line:#dce3ea;--paper:#fff;--canvas:#eef2f6;
+  --red:#a8323e;--red-bg:#fff0f1;--amber:#8a5a00;--amber-bg:#fff6df;
+  --blue:#365f8c;--blue-bg:#edf4fb;--green:#246b4b;--green-bg:#edf8f1;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--canvas)}
+body{margin:0;color:var(--ink);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.toolbar{position:sticky;top:0;z-index:20;background:rgba(20,40,63,.97);color:#fff;padding:10px max(18px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.toolbar .brand{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+button{border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;border-radius:7px;padding:8px 12px;font:600 12px inherit;cursor:pointer}
+button.primary{background:#fff;color:var(--navy);border-color:#fff}
+button:hover{opacity:.88}
+.shell{max-width:1120px;margin:28px auto;padding:0 20px 50px}
+.document{background:var(--paper);box-shadow:0 12px 40px rgba(25,45,67,.10);border:1px solid #e5eaf0}
+.cover{padding:44px 54px 34px;background:linear-gradient(120deg,#14283f 0%,#1d4558 70%,#087e78 140%);color:#fff;position:relative;overflow:hidden}
+.cover:after{content:"";position:absolute;width:280px;height:280px;border:1px solid rgba(255,255,255,.12);border-radius:50%;right:-80px;top:-110px;box-shadow:0 0 0 35px rgba(255,255,255,.035),0 0 0 75px rgba(255,255,255,.025)}
+.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:#a9e1db}
+.cover h1{font-size:34px;line-height:1.12;letter-spacing:-.04em;margin:12px 0 10px;max-width:690px}
+.cover .subtitle{font-size:15px;color:#d9e7ed;max-width:700px;margin:0}
+.cover-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:26px}
+.pill{border:1px solid rgba(255,255,255,.28);border-radius:5px;padding:6px 9px;font-size:11px;color:#eef7f7}
+.content{padding:34px 54px 48px}
+.doc-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-bottom:28px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:#fff}
+.panel h3{margin:0 0 12px;color:var(--navy);font-size:12px;letter-spacing:.09em;text-transform:uppercase}
+.control-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.field label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:800;margin-bottom:3px}
+.field div{font-weight:650;font-size:13px}
+.placeholder{color:#9a5b00;background:#fff8e9;padding:1px 4px;border-radius:3px}
+.notice{border-left:4px solid #d59a32;background:#fff8e9;padding:12px 15px;border-radius:0 7px 7px 0;color:#604817;font-size:12px;margin:0 0 26px}
+.section{margin:28px 0 0;break-inside:avoid}
+.section-head{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:14px}
+.section-no{width:27px;height:27px;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal);font-weight:850;border-radius:7px;font-size:12px;flex:none}
+h2{margin:0;color:var(--navy);font-size:19px;letter-spacing:-.02em}
+h3{font-size:14px;color:var(--navy);margin:16px 0 7px}
+p{margin:0 0 9px}
+ul,ol{margin:7px 0 10px;padding-left:20px}
+li{padding-left:3px;margin:4px 0}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mini-card{border:1px solid var(--line);border-radius:8px;padding:13px 14px}
+.mini-card strong{display:block;color:var(--navy);margin-bottom:4px}
+.mini-card p{font-size:12px;color:var(--muted);margin:0}
+table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0 12px}
+th{background:#f2f6f8;color:#34485d;text-align:left;font-size:10px;letter-spacing:.06em;text-transform:uppercase;font-weight:800}
+th,td{padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+.priority{display:inline-block;padding:3px 7px;border-radius:4px;font-size:10px;font-weight:850;white-space:nowrap}
+.emergency{background:var(--red-bg);color:var(--red)}
+.urgent{background:var(--amber-bg);color:var(--amber)}
+.routine{background:var(--blue-bg);color:var(--blue)}
+.step-table td:first-child{width:38px;color:var(--teal);font-weight:900;font-size:15px}
+.step-table td:nth-child(2){width:145px;font-weight:800;color:var(--navy)}
+.step-table td:nth-child(4){width:115px;font-weight:700}
+.step-table td:nth-child(5){width:175px;color:var(--muted)}
+.callout{padding:13px 15px;border-radius:8px;background:#f3f8fa;border:1px solid #dcebef;font-size:12px;margin:12px 0}
+.callout strong{color:var(--navy)}
+.checklist{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:12px}
+.check:before{content:"";width:13px;height:13px;border:1.5px solid #9aabba;border-radius:3px;flex:none;margin-top:2px}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{padding:12px;border:1px solid var(--line);border-radius:8px}
+.kpi b{display:block;color:var(--teal);font-size:19px;letter-spacing:-.03em}
+.kpi span{font-size:11px;color:var(--muted)}
+.footer{margin-top:36px;padding-top:13px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:15px;color:var(--muted);font-size:10px}
+.edit-hint{font-size:10px;color:#7c8997;margin:0 0 14px}
+[contenteditable="true"]:focus{outline:2px dashed #47a59c;outline-offset:3px;border-radius:3px}
+@media(max-width:760px){
+ .shell{padding:0 10px;margin:12px auto}.cover{padding:30px 24px}.cover h1{font-size:27px}
+ .content{padding:24px 22px 35px}.doc-grid,.two-col,.three-col{grid-template-columns:1fr}
+ .kpi-grid{grid-template-columns:1fr 1fr}.control-grid{grid-template-columns:1fr 1fr}
+ .step-table{display:block;overflow-x:auto;white-space:normal}.toolbar{padding:9px 12px}
+}
+@page{size:Letter;margin:0.55in}
+@media print{
+ html,body{background:#fff;font-size:10pt}
+ .toolbar,.edit-hint{display:none!important}
+ .shell{max-width:none;margin:0;padding:0}
+ .document{border:0;box-shadow:none}
+ .cover{padding:28px 34px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .cover h1{font-size:27px}.content{padding:25px 34px}
+ .section{break-inside:avoid}.panel,.mini-card,.kpi,.callout{break-inside:avoid}
+ table{break-inside:auto}tr{break-inside:avoid;break-after:auto}
+ .section-head{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <div class="brand">Operations documentation · SOP</div>
+  <div class="toolbar-actions">
+    <button onclick="toggleEdit()" id="editBtn">Enable editing</button>
+    <button onclick="window.print()" class="primary">Print / Save PDF</button>
+  </div>
+</div>
+<div class="shell">
+<main class="document" id="document">
+  <header class="cover">
+    <div class="eyebrow">Standard operating procedure · Maintenance operations</div>
+    <h1 contenteditable="false">Maintenance Request Management</h1>
+    <p class="subtitle" contenteditable="false">A controlled procedure for receiving, prioritising, assigning, tracking and closing resident-reported maintenance requests in occupied residential units.</p>
+    <div class="cover-meta">
+      <span class="pill">Document ID: MNT-01</span>
+      <span class="pill">Version: 1.0</span>
+      <span class="pill">Status: Sample for review</span>
+      <span class="pill">Issue date: December 2026</span>
+    </div>
+  </header>
+
+  <div class="content">
+    <p class="edit-hint">Sample document. Select “Enable editing” to customise the text and company-specific placeholders. Use “Print / Save PDF” for a clean print copy.</p>
+
+    <div class="doc-grid">
+      <section class="panel">
+        <h3>Document control</h3>
+        <div class="control-grid">
+          <div class="field"><label>Process owner</label><div contenteditable="false">[Property Manager / Operations Lead]</div></div>
+          <div class="field"><label>Approved by</label><div contenteditable="false">[Authorised approver]</div></div>
+          <div class="field"><label>Effective date</label><div contenteditable="false">[Upon approval]</div></div>
+          <div class="field"><label>Review cycle</label><div contenteditable="false">Every 6 months or after a material process change</div></div>
+          <div class="field"><label>Primary system</label><div contenteditable="false">[Property Management System]</div></div>
+          <div class="field"><label>Applies to</label><div contenteditable="false">Maintenance coordination team and assigned vendors</div></div>
+        </div>
+      </section>
+      <section class="panel">
+        <h3>At a glance</h3>
+        <div class="control-grid">
+          <div class="field"><label>Process trigger</label><div>Resident reports a repair or maintenance issue</div></div>
+          <div class="field"><label>Process outcome</label><div>Work verified, documented and closed</div></div>
+          <div class="field"><label>Accountable role</label><div>Maintenance Coordinator</div></div>
+          <div class="field"><label>Core record</label><div>One work order per distinct issue</div></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="notice"><strong>Configuration note:</strong> This is a sample operating procedure, not a statement of any company's approved policy. Response targets, emergency contacts, spending authority, resident-entry rules, approval thresholds and system-specific steps must be validated and approved by the property management company before use.</div>
+
+    <section class="section">
+      <div class="section-head"><span class="section-no">01</span><h2>Purpose and expected outcome</h2></div>
+      <p>This SOP establishes a consistent method for managing resident-reported maintenance requests from initial receipt through verified completion. It is designed to support timely response, clear ownership, appropriate prioritisation, documented approvals and reliable communication.</p>
+      <div class="three-col">
+        <div class="mini-card"><strong>One accountable owner</strong><p>Each request has a named coordinator responsible for monitoring progress and follow-up.</p></div>
+        <div class="mini-card"><strong>Traceable decisions</strong><p>Priority, approvals, assignments, communications and costs are recorded against the work order.</p></div>
+        <div class="mini-card"><strong>Evidence-based closure</strong><p>A request is closed only after completion information and required supporting evidence are recorded.</p></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><span class="section-no">02</span><h2>Scope and boundaries</h2></div>
+      <div class="two-col">
+        <div>
+          <h3>Included</h3>
+          <ul><li>Repair and maintenance issues reported by residents in occupied units.</li><li>Requests received through the resident portal, phone, email, text or another approved channel.</li><li>Coordination with internal maintenance personnel and external service vendors.</li><li>Work-order updates, resident communication, completion checks and closure.</li></ul>
+        </div>
+        <div>
+          <h3>Handled under a separate procedure</h3>
+          <ul><li>Vacant-unit turns and make-ready projects.</li><li>Capital improvement projects and planned renovations.</li><li>Insurance claims and major casualty events.</li><li>Lease enforcement, legal notices and matters requiring legal advice.</li></ul>
+        </div>
+      </div>
+      <div class="callout"><strong>Boundary rule:</strong> If a request falls outside this SOP, record the initial report, protect any immediate safety concern within the team's authority, and route it to the designated process owner. Do not leave the report untracked.</div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><span class="section-no">03</span><h2>Roles and accountability</h2></div>
+      <table>
+        <thead><tr><th>Role</th><th>Primary responsibility</th><th>Accountability in this process</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Maintenance Coordinator</strong></td><td>Receives and records requests, assesses priority, coordinates approvals and assignment, communicates with the resident, monitors progress and closes the work order.</td><td>Owns the work order from intake to closure unless formally reassigned.</td></tr>
+          <tr><td><strong>Property Manager</strong></td><td>Handles escalations, approves costs or exceptions within delegated authority, and resolves decisions beyond the coordinator's authority.</td><td>Accountable for management decisions and policy exceptions.</td></tr>
+          <tr><td><strong>Technician / Vendor</strong></td><td>Accepts the assignment, coordinates access, performs the work and submits completion notes, photos and cost information.</td><td>Responsible for accurate service and completion records.</td></tr>
+          <tr><td><strong>Resident</strong></td><td>Provides issue details, relevant access information and feedback on the completed repair.</td><td>Provides information and access in accordance with the lease and applicable policy.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><span class="section-no">04</span><h2>Priority classification and service targets</h2></div>
+      <p>Classify each request using the company's approved priority matrix. Where an issue reasonably fits more than one category, use the higher priority and escalate uncertainty to the property manager.</p>
+      <table>
+        <thead><tr><th>Priority</th><th>Illustrative examples</th><th>Sample first-response target</th><th>Sample make-safe / resolution target</th></tr></thead>
+        <tbody>
+          <tr><td><span class="priority emergency">Emergency</span></td><td>Fire or smoke, gas odour, active flooding, sparking electrical outlet, or an immediate threat to people or property.</td><td>Within 1 hour, 24/7</td><td>Immediate action to protect people and property; make safe as soon as practicable.</td></tr>
+          <tr><td><span class="priority urgent">Urgent</span></td><td>No hot water, failed essential appliance where covered by policy, broken exterior lock or window, or significant service disruption.</td><td>Within 4 business hours</td><td>Target within 2 business days, subject to parts, access and vendor availability.</td></tr>
+          <tr><td><span class="priority routine">Routine</span></td><td>Slow drain, minor fixture issue, non-critical repair or cosmetic defect.</td><td>Within 1 business day</td><td>Target within 7 business days, subject to scheduling and parts.</td></tr>
+        </tbody>
+      </table>
+      <div class="callout"><strong>Important:</strong> The timeframes above are illustrative sample targets carried forward for demonstration. They are not legal requirements or universal industry standards. Replace them with management-approved targets and applicable emergency procedures. Emergency reports must be handled through the company's designated live escalation channel, not left in an unattended inbox.</div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><span class="section-no">05</span><h2>Procedure: intake to closure</h2></div>
+      <p>Complete the steps in sequence unless an immediate safety concern requires emergency action first. Maintain the work order as the central record throughout the process.</p>
+      <table class="step-table">
+        <thead><tr><th>#</th><th>Stage</th><th>Required action</th><th>Owner</th><th>Record / evidence</th></tr></thead>
+        <tbody>
+          <tr><td>01</td><td>Receive and log</td><td>Record the request on the day received, regardless of channel. Search for an existing open order relating to the same issue before creating another. Create one work order for each distinct issue and link related requests where appropriate.</td><td>Coordinator</td><td>Date/time received, channel, property, unit, issue summary and work-order ID.</td></tr>
+          <tr><td>02</td><td>Capture details</td><td>Confirm the resident, unit, contact details, issue description, affected area, photos or video where available, access permission, pets and access restrictions. Request missing information without delaying urgent safety action or initial triage.</td><td>Coordinator</td><td>Issue details, attachments, access notes and contact preference.</td></tr>
+          <tr><td>03</td><td>Assess priority</td><td>Apply the approved priority matrix. For a possible emergency, follow the emergency response protocol, contact the on-call resource and provide approved safety instructions. Escalate uncertain or potentially habitability-related issues.</td><td>Coordinator; Manager for escalation</td><td>Priority, reason, triage time, first-response time and escalation record.</td></tr>
+          <tr><td>04</td><td>Confirm authority</td><td>Check the approved spending limit, owner approval requirements and any restricted-work rules. Obtain documented approval before non-emergency work where required. For emergencies, follow the authorised emergency spending and make-safe policy, then document the decision and notify the approver.</td><td>Coordinator / Property Manager</td><td>Estimate, approval status, approver, date and any exception rationale.</td></tr>
+          <tr><td>05</td><td>Assign service</td><td>Select an appropriately qualified internal technician or approved vendor. Send the work scope, priority, access information and relevant attachments. Confirm acceptance and agree a service window. Escalate if no one accepts within the approved response window.</td><td>Coordinator</td><td>Assignee, dispatch time, acceptance, appointment window and vendor reference.</td></tr>
+          <tr><td>06</td><td>Notify resident</td><td>Confirm that the request has been received, explain the next step and provide the appointment window and access arrangements. Keep the resident informed if the schedule changes or additional work is required.</td><td>Coordinator</td><td>Communication date/time, channel, message or contact note.</td></tr>
+          <tr><td>07</td><td>Perform and update</td><td>The technician or vendor performs the authorised work and records findings, work completed, parts used, time spent, photos and any follow-up required. If incomplete, update the status, explain the blocker, identify the next action and provide an expected update date.</td><td>Technician / Vendor</td><td>Service notes, photos, parts, labour, invoice or estimate and follow-up requirement.</td></tr>
+          <tr><td>08</td><td>Verify completion</td><td>Review the service notes and supporting evidence. For urgent and emergency requests, seek resident confirmation where practicable. If the issue remains unresolved, return the same work order to an active status, document the defect and arrange the next action.</td><td>Coordinator</td><td>Verification result, resident feedback, outstanding item or reopened status.</td></tr>
+          <tr><td>09</td><td>Close work order</td><td>Confirm that required fields and evidence are complete, enter the final cost and completion date, attach the invoice where applicable and update the work order to the approved completed/closed status.</td><td>Coordinator</td><td>Final status, completion date, final cost, invoice and closure notes.</td></tr>
+          <tr><td>10</td><td>Monitor and review</td><td>Review open work orders at the defined cadence. Identify overdue items, stalled vendor assignments, repeat issues and unresolved resident concerns. Assign an owner and next action to every item requiring follow-up.</td><td>Coordinator / Property Manager</td><td>Open-order report, action owner, due date and escalation notes.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><span class="section-no">06</span><h2>Exceptions and escalation</h2></div>
+      <table>
+        <thead><tr><th>Condition</th><th>Required response</th><th>Escalate to</th></tr></thead>
+        <tbody>
+          <tr><td>Emergency or immediate safety concern</td><td>Use the designated emergency process and on-call contact immediately. Do not rely solely on a portal message or email. Record actions taken as soon as practicable.</td><td>On-call lead / Property Manager</td></tr>
+          <tr><td>Vendor does not accept or attend</td><td>Follow up within the company's approved window. Reassign if necessary, update the resident and record the reason for delay.</td><td>Property Manager / Vendor lead</td></tr>
+          <tr><td>Estimate exceeds approval authority</td><td>Pause non-emergency work pending documented approval. For urgent safety work, follow the approved emergency authority.</td><td>Authorised approver</td></tr>
+          <tr><td>Repeat repair or recurring failure</td><td>Review prior work orders, identify recurrence and provide the history to the property manager for a broader assessment.</td><td>Property Manager</td></tr>
+          <tr><td>Resident dispute or unresolved complaint</td><td>Preserve the communication history, document the facts neutrally and avoid making commitments outside delegated authority.</td><td>Property Manager</td></tr>
+          <tr><td>Potential habitability, legal or compliance issue</td><td>Escalate promptly under company policy and applicable procedures. This SOP does not provide legal advice or replace required notices.</td><td>Property Manager / designated specialist</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><span class="section-no">07</span><h2>Work-order quality and closure standard</h2></div>
+      <p>Before changing a work order to completed or closed, the coordinator checks that the record contains the information applicable to the request.</p>
+      <div class="checklist">
+        <div class="check">Correct property, unit and resident association</div>
+        <div class="check">Issue description and priority classification</div>
+        <div class="check">Received date and first-response date/time</div>
+        <div class="check">Named assignee and appointment / service dates</div>
+        <div class="check">Approval record where approval was required</div>
+        <div class="check">Technician or vendor completion notes</div>
+        <div class="check">Supporting photos or other evidence, where applicable</div>
+        <div class="check">Final cost and invoice, where applicable</div>
+        <div class="check">Resident update and confirmation where required</div>
+        <div class="check">Clear closure note or documented reason still open</div>
+      </div>
+      <div class="callout"><strong>Do not close:</strong> A request solely because a vendor has been dispatched, an appointment has been scheduled, or the resident has not replied. Follow the company's verification and closure rules and record any permitted exception.</div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><span class="section-no">08</span><h2>Monitoring and performance measures</h2></div>
+      <p>The process owner reviews a consistent set of measures to identify delays, recurring problems and opportunities to improve service delivery. Targets should be set by management after establishing a reliable baseline.</p>
+      <div class="kpi-grid">
+        <div class="kpi"><b>Response</b><span>Percentage of requests receiving first response within the target for their priority.</span></div>
+        <div class="kpi"><b>Resolution</b><span>Percentage completed within the approved target timeframe.</span></div>
+        <div class="kpi"><b>Reopened</b><span>Number or percentage of work orders reopened after attempted completion.</span></div>
+        <div class="kpi"><b>Backlog</b><span>Open orders past target, grouped by priority, age and next action.</span></div>
+      </div>
+      <p style="margin-top:12px">At minimum, review overdue work orders weekly. The review should identify an accountable owner, next action and due date for each item that remains unresolved.</p>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><span class="section-no">09</span><h2>System records and document retention</h2></div>
+      <ul>
+        <li>The property management system (or designated system of record) is the authoritative location for the work order and its status.</li>
+        <li>Keep relevant resident communications, approvals, vendor notes, photos, invoices and follow-up actions attached to or clearly referenced from the work order.</li>
+        <li>Do not store sensitive resident information in unapproved locations or personal accounts.</li>
+        <li>Follow the company's access-control, privacy, retention and record-disposal policies.</li>
+        <li>Use the actual system field names and status values configured by the company; validate any automation or integration before relying on it.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><span class="section-no">10</span><h2>Review, approval and revision history</h2></div>
+      <p>The process owner reviews this SOP at least every six months, after a material system or policy change, or when performance reviews identify a recurring control failure. Changes must be approved through the company's document-control process and communicated to affected team members.</p>
+      <table>
+        <thead><tr><th>Version</th><th>Date</th><th>Change summary</th><th>Prepared by</th><th>Approval</th></tr></thead>
+        <tbody>
+          <tr><td>1.0</td><td>December 2026</td><td>Initial sample SOP for review and company-specific configuration.</td><td>Michael Giwa</td><td>[Pending approval]</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <div class="footer">
+      <span><strong>MNT-01</strong> · Maintenance Request Management · Version 1.0</span>
+      <span>Sample document · Validate before operational use</span>
+    </div>
+  </div>
+</main>
+</div>
+<script>
+let editing=false;
+function toggleEdit(){
+  editing=!editing;
+  document.querySelectorAll('#document [contenteditable]').forEach(el=>el.setAttribute('contenteditable',editing?'true':'false'));
+  document.getElementById('editBtn').textContent=editing?'Finish editing':'Enable editing';
+}
+</script>
+</body>
+</html>
